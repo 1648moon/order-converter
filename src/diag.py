@@ -108,6 +108,9 @@ def read_mismatches(report_dir: Path, secrets: set[str], limit: int = 40) -> lis
     return out
 
 
+EXTRA_PRODUCT = "추가상품"      # 이름이 아니라 선택사항에 실제 품목이 적히는 상품
+
+
 def product_counts(intermediate: Path | None, secrets: set[str], limit: int = 60) -> list[list]:
     """변환된 상품명과 건수 (상품명은 고객 정보가 아니다)."""
     if not intermediate or not Path(intermediate).exists():
@@ -120,7 +123,14 @@ def product_counts(intermediate: Path | None, secrets: set[str], limit: int = 60
         if "상품명" not in head:
             return []
         i = head.index("상품명")
-        cnt = Counter(scrub(r[i], secrets) for r in rows if i < len(r) and r[i] not in (None, ""))
+        o = head.index("선택사항") if "선택사항" in head else None
+
+        def label(r):
+            name = scrub(r[i], secrets)
+            if name == EXTRA_PRODUCT and o is not None and o < len(r) and r[o] not in (None, ""):
+                return f"{name}({scrub(r[o], secrets)[:40]})"       # 추가상품은 선택사항에 품목명(┗삼천리흙받이)이 있다
+            return name
+        cnt = Counter(label(r) for r in rows if i < len(r) and r[i] not in (None, ""))
         return [[n, c] for n, c in cnt.most_common(limit)]
     except Exception:
         return []
