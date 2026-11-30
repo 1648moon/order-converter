@@ -43,7 +43,7 @@ def validate(src: Path, out: Path, cfg: dict) -> tuple[list[tuple], int]:
         return diffs, 0
     hb = {name: i + 1 for i, name in enumerate(heads)}
 
-    ra = S.storage_rows(a, h, S.part_prefixes())   # 부품(헬멧·보호대 등)은 내부보관용에서 제외
+    ra = S.storage_rows(a, h, S.part_prefixes(), cfg["product_list"])   # 부품(헬멧·보호대 등)은 내부보관용에서 제외
     # 수량 1 초과 주문은 수량만큼 행이 펼쳐지므로 (원본 행, 기대 행) 쌍으로 비교한다.
     exp_rows = [(r1, e) for r1 in ra
                 for e in S.expand_by_qty(S.build_row(a, r1, h, extra_col, cfg, fcfg))]

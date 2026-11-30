@@ -135,6 +135,11 @@ if check_password():
                 bot.notify(st.session_state["result"]["notice"])
                 if st.session_state["result"].get("issues"):     # 운임·표기를 모르는 상품이 있으면 디스코드에서 이어서 대화
                     bot.notify(st.session_state["result"]["issues"])
+                if st.session_state["result"]["code"] == 1:      # 실패하면 개인정보 없는 진단 내용도 바로 보낸다
+                    try:
+                        bot.notify(diag.reply("")[:1900])
+                    except Exception:
+                        pass
             except subprocess.TimeoutExpired:
                 st.error("시간이 너무 오래 걸려 중단했습니다.")
 
