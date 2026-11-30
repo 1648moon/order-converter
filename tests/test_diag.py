@@ -64,3 +64,15 @@ assert "ValueError" in crash["error"] and "홍길동" not in crash["error"] and 
 n = discord_notify.Notifier(None, None, None, None)
 assert n.reply_for("진단해줘 오늘 뭐가 문제야") is None
 print("OK")
+
+# 추가상품은 선택사항의 품목명을 함께 남긴다 (개인정보는 지움)
+wb2 = Workbook(); ws2 = wb2.active
+ws2.append(["상품명", "선택사항", "수령자"])
+ws2.append(["추가상품", "┗삼천리흙받이", NAME])
+ws2.append(["추가상품", f"┗짐판 {PHONE}", NAME])
+ws2.append(["시애틀F26", "블랙", NAME])
+p2 = d / "extra_변환.xlsx"; wb2.save(p2)
+prods = dict(map(tuple, diag.product_counts(p2, {NAME})))
+assert prods["추가상품(┗삼천리흙받이)"] == 1 and prods["시애틀F26"] == 1, prods
+assert PHONE not in json.dumps(prods, ensure_ascii=False) and NAME not in json.dumps(prods, ensure_ascii=False)
+print("OK (추가상품 품목)")
