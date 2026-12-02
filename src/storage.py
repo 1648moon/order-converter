@@ -107,9 +107,26 @@ def is_part(name, prefixes: list[str]) -> bool:
     return any(n.startswith(p) for p in prefixes)
 
 
-def storage_rows(ws, h: dict, prefixes: list[str]) -> list[int]:
-    """내부보관용에 넣을 행: 산출물 대상 행(active_rows)에서 부품을 뺀 것. 추가상품은 남긴다."""
-    return [r for r in active_rows(ws, h) if not is_part(ws.cell(r, h["상품명"]).value, prefixes)]
+def is_extra_not_bike(name, option, product_list: list[str]) -> bool:
+    """추가상품(passthrough) 행이면서 선택사항의 품목이 집계표 목록(자전거)에 없는 경우. 예) '┗삼천리흙받이'."""
+    plain = str(name or "").replace(" ", "")
+    if plain not in {str(x).replace(" ", "") for x in rules.load_terms().get("passthrough_products") or []}:
+        return False
+    item = re.sub(r"^[┗└ㄴ\s]+", "", str(option or "")).replace(" ", "")
+    return not any(item.startswith(p.replace(" ", "")) for p in product_list)
+
+
+def storage_rows(ws, h: dict, prefixes: list[str], product_list: list[str] | None = None) -> list[int]:
+    """내부보관용에 넣을 행: 산출물 대상 행(active_rows)에서 부품을 뺀 것.
+    product_list 를 주면 자전거가 아닌 추가상품(선택사항 품목이 집계표 목록에 없는 것)도 뺀다."""
+    out = []
+    for r in active_rows(ws, h):
+        if is_part(ws.cell(r, h["상품명"]).value, prefixes):
+            continue
+        if product_list is not None and is_extra_not_bike(ws.cell(r, h["상품명"]).value, ws.cell(r, h["선택사항"]).value, product_list):
+            continue
+        out.append(r)
+    return out
 
 
 def expand_by_qty(row: dict) -> list[dict]:
@@ -231,7 +248,7 @@ def build(src: Path, dst: Path, cfg: dict) -> tuple[int, list[str]]:
     ws = load_workbook(src).active
     h, extra_col = check_columns(ws)
     rows = []
-    for r in storage_rows(ws, h, part_prefixes()):
+    for r in storage_rows(ws, h, part_prefixes(), cfg["product_list"]):
         row = build_row(ws, r, h, extra_col, cfg, fcfg)
         if "접수일자" in row and row["접수일자"] is None:
             raise SystemExit(f"{r}행: 접수일자를 읽을 수 없습니다 ({', '.join(cfg['date_sources'])})")

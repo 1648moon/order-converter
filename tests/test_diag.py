@@ -76,3 +76,19 @@ prods = dict(map(tuple, diag.product_counts(p2, {NAME})))
 assert prods["추가상품(┗삼천리흙받이)"] == 1 and prods["시애틀F26"] == 1, prods
 assert PHONE not in json.dumps(prods, ensure_ascii=False) and NAME not in json.dumps(prods, ensure_ascii=False)
 print("OK (추가상품 품목)")
+
+# 자전거가 아닌 추가상품은 내부보관용 행에서 제외, 목록의 자전거는 유지
+import storage as S  # noqa: E402
+PL = ["빅마운틴/블랙(2025)", "시애틀GS20/라이트바이올렛"]
+assert S.is_extra_not_bike("추가상품", "┗삼천리흙받이", PL) is True
+assert S.is_extra_not_bike("추가상품", "┗빅마운틴/블랙(2025)", PL) is False
+assert S.is_extra_not_bike("빅마운틴/블랙(2025)", "", PL) is False
+wb3 = Workbook(); ws3 = wb3.active
+ws3.append(["상품명", "선택사항", "수량", "단가"])
+for r in (["빅마운틴/블랙(2025)", "완전조립", 1, 250000], ["추가상품", "┗삼천리흙받이", 1, 10000], ["시애틀GS20/라이트바이올렛", "", 1, 250000]):
+    ws3.append(r)
+h3 = {"상품명": 1, "선택사항": 2, "수량": 3, "단가": 4}
+S.active_rows = lambda ws, h: [2, 3, 4]
+assert S.storage_rows(ws3, h3, [], PL) == [2, 4]
+assert S.storage_rows(ws3, h3, []) == [2, 3, 4]
+print("OK (추가상품 내부보관용 제외)")
