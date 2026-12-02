@@ -117,8 +117,7 @@ class AgentChat:
             return out.get("error") or ""      # 성공이면 proposal_text 가 따로 붙는다
         if self.store.pending() and chat.answer_kind(text) in ("yes", "no"):
             return "승인하려면 '승인 번호', 거절하려면 '거절 번호'라고 답해 주세요. (예: 승인 1)"
-        return ("지금은 AI 연결이 꺼져 있어요. '시애틀F28 미조립 운임 16000' 처럼 말해 주시면 제안을 만들 수 있어요. "
-                "'승인 번호', '거절 번호'로 답해 주세요.")
+        return ""      # 지정된 명령(운임 제안·승인/거절·상태·진단 등)이 아닌 말은 AI 연결이 없으면 무시한다
 
 
 def default_handler(store: Store | None = None):

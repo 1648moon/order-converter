@@ -253,7 +253,7 @@ assert chat.handle("거절 2")[0].startswith("#2 제안을 거절")
 assert F.shipping_fee_info("시애틀F56/블랙", None, F.load_cfg())[1] is False
 assert chat.handle("승인 3")[0].startswith("✅")
 assert chat.handle("승인") == ["대기 중인 제안이 없어요."]
-assert chat.handle("안녕하세요")[0].startswith("지금은 AI 연결이 꺼져")
+assert chat.handle("안녕하세요") == []                                                   # 지정된 명령이 아닌 말은 AI 가 없으면 무시
 assert chat.handle("   ") == []
 # 만료된 제안은 승인되지 않는다
 t = [5000.0]
